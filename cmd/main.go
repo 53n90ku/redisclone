@@ -17,19 +17,25 @@ func main() {
 	}
 	fmt.Println("Listening on port :6379")
 
-	// Listen from connections
-	conn, err := l.Accept()
-	if err != nil {
-		fmt.Println(err)
-		return
+	// Listen for connections
+	for {
+		conn, err := l.Accept()
+		if err != nil {
+			fmt.Println(err)
+			continue
+		}
+		// Handle the connection in a new goroutine
+		go handleConnection(conn)
 	}
+}
+
+func handleConnection(conn net.Conn) {
 	defer conn.Close() // close connection once finished
 
 	for {
 		deserializer := resp.NewDeserializer(conn)
 		value, err := deserializer.Read()
 		if err != nil {
-			fmt.Println(err)
 			return
 		}
 
